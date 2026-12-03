@@ -10,6 +10,7 @@
 !/docker-bake.hcl
 !/.python-version
 !/pyproject.toml
+!/uv.lock
 
 !*.py
 !*.yaml

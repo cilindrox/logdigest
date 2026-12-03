@@ -27,31 +27,31 @@ VERSION ?= $(git_version)
 
 ##@ Linting and static checks
 
-.PHONY: lint mypy ruff
+.PHONY: lint ty ruff
 
-lint: ruff mypy  ## Lint files
+lint: ruff ty  ## Lint files
 
-mypy:  ## Run mypy
-	@mypy
+ty:  ## Run ty
+	@uv run ty check
 
 ruff:  ## Run ruff check
-	@ruff check .
+	@uv run ruff check .
 
 fmt:  ## Format code with ruff
-	@ruff format .
+	@uv run ruff format .
 
 ##@ Testing
 
 .PHONY: test test-cov-html
 
 test: lint  ## Run tests
-	@pytest
+	@uv run pytest
 
 test-cov: lint  ## Run test coverage
-	@pytest -q --cov=logdigest --cov-report=term-missing --cov-branch
+	@uv run pytest -q --cov=logdigest --cov-report=term-missing --cov-branch
 
 test-cov-html: lint  ## Run test coverage
-	@pytest -q \
+	@uv run pytest -q \
 		--cov=logdigest \
 		--cov-report=term-missing \
 		--cov-report=html \

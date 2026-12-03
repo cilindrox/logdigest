@@ -8,7 +8,7 @@ from collections import Counter
 from collections.abc import Iterable
 from contextlib import AbstractContextManager, nullcontext, suppress
 from datetime import UTC, datetime
-from typing import TextIO
+from typing import TextIO, cast
 
 from .parse import LogEntry, Skip, read_entries
 from .report import Summary, render_tables
@@ -95,7 +95,8 @@ def _stdin_text() -> TextIO:
     stream = sys.stdin
     if isinstance(stream, io.TextIOWrapper):
         stream.reconfigure(encoding="utf-8", errors="replace")
-    return stream
+        return stream
+    return cast(TextIO, stream)
 
 
 def _silence_stdout() -> None:

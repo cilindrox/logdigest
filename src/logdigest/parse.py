@@ -5,6 +5,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
+from functools import lru_cache
 
 # 10.0.0.5 - - [13/Nov/2026:13:55:36 +0000] "GET /api/v1/jobs HTTP/1.1" 500 232
 LOG_PATTERN = re.compile(
@@ -42,7 +43,7 @@ def parse_line(line: str) -> LogEntry | Skip:
     if m is None:
         return Skip.UNKNOWN_FORMAT
     try:
-        ts = datetime.strptime(m["ts"], TIMESTAMP_FORMAT)
+        ts = _parse_ts(m["ts"])
     except ValueError:
         return Skip.MALFORMED
 
@@ -67,3 +68,8 @@ def read_entries(lines: Iterable[str]) -> Iterator[LogEntry | Skip]:
     """Stream parse results. Never raises on bad input."""
     for line in lines:
         yield parse_line(line.rstrip("\r\n"))
+
+
+@lru_cache(maxsize=1024)
+def _parse_ts(raw: str) -> datetime:
+    return datetime.strptime(raw, TIMESTAMP_FORMAT)
